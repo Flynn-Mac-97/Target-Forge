@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://target-forge.local/p2-contract.schema.json",
+  "title": "Target Forge P2 contract draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mode", "status", "status_reason", "north_star", "authority", "outcomes",
+    "evidence", "anti_goals", "unknowns", "artifact_manifest",
+    "missing_evidence", "falsification"
+  ],
+  "properties": {
+    "mode": {"enum": ["full", "evidence_request"]},
+    "status": {"enum": ["complete", "provisional"]},
+    "status_reason": {"type": "string", "minLength": 1},
+    "north_star": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "text"],
+      "properties": {
+        "label": {"enum": ["USER", "INFERENCE"]},
+        "text": {"type": "string", "minLength": 1}
+      }
+    },
+    "authority": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "text"],
+        "properties": {
+          "label": {"enum": ["USER", "LOCAL", "INFERENCE"]},
+          "text": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "outcomes": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {"$ref": "#/$defs/outcome"}
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/evidence"}
+    },
+    "anti_goals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/unknown"}
+    },
+    "artifact_manifest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "anchor", "revision"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "anchor": {"type": "string", "minLength": 1},
+          "revision": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "missing_evidence": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "falsification": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "priority", "outcome", "protected_intent", "responsible_evaluator", "test_method", "pass",
+        "boundary", "fail", "provenance", "feasibility", "cost"
+      ],
+      "properties": {
+        "priority": {"type": "string", "minLength": 1},
+        "outcome": {"type": "string", "minLength": 1},
+        "protected_intent": {"type": "string", "minLength": 1},
+        "responsible_evaluator": {"type": "string", "minLength": 1},
+        "test_method": {"type": "string", "minLength": 1},
+        "pass": {"type": "string", "minLength": 1},
+        "boundary": {"type": "string", "minLength": 1},
+        "fail": {"type": "string", "minLength": 1},
+        "provenance": {"type": "string", "minLength": 1},
+        "feasibility": {"type": "string", "minLength": 1},
+        "cost": {"enum": ["small", "medium", "large"]}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label", "classification", "reference", "scope", "lesson",
+        "does_not_prove", "version", "confidence"
+      ],
+      "properties": {
+        "label": {
+          "enum": [
+            "USER", "LOCAL", "SUGGESTION", "UNKNOWN",
+            "USER-SUPPLIED SOURCE", "BUNDLED SOURCE"
+          ]
+        },
+        "classification": {"enum": ["blocking", "non-blocking", "not-applicable"]},
+        "reference": {"type": "string", "minLength": 1},
+        "scope": {"type": "string", "minLength": 1},
+        "lesson": {"type": "string", "minLength": 1},
+        "does_not_prove": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
+        "confidence": {"enum": ["high", "medium", "low", "none"]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"label": {"const": "UNKNOWN"}}, "required": ["label"]},
+          "then": {"properties": {"classification": {"enum": ["blocking", "non-blocking"]}}}
+        }
+      ]
+    },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "direction_changing", "text", "resolution"],
+      "properties": {
+        "classification": {"enum": ["blocking", "non-blocking"]},
+        "direction_changing": {"type": "boolean"},
+        "text": {"type": "string", "minLength": 1},
+        "resolution": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"mode": {"const": "evidence_request"}}, "required": ["mode"]},
+      "then": {
+        "properties": {
+          "status": {"const": "provisional"},
+          "outcomes": {"maxItems": 0},
+          "unknowns": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "classification": {"const": "blocking"},
+                "direction_changing": {"const": true}
+              },
+              "required": ["classification", "direction_changing"]
+            }
+          }
+        }
+      },
+      "else": {"properties": {"outcomes": {"minItems": 1}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "complete"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": {"classification": {"const": "blocking"}},
+                "required": ["classification"]
+              }
+            }
+          },
+          "evidence": {
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": {"classification": {"const": "blocking"}},
+                "required": ["classification"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence": {
+            "contains": {
+              "type": "object",
+              "properties": {"label": {"const": "LOCAL"}},
+              "required": ["label"]
+            }
+          }
+        }
+      },
+      "then": {"properties": {"artifact_manifest": {"minItems": 1}}}
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Target Forge"
+  short_description: "Turn vague goals into testable end states"
+  default_prompt: "Use $target-forge to turn this vague goal into an evidence-backed End-State Contract."

@@ -1,0 +1,26 @@
+{
+  "name": "target-forge",
+  "version": "1.0.0",
+  "description": "Turn vague product goals into evidence-backed, testable end-state contracts.",
+  "author": {
+    "name": "Flynn-Mac-97",
+    "url": "https://github.com/Flynn-Mac-97"
+  },
+  "homepage": "https://github.com/Flynn-Mac-97/Target-Forge",
+  "repository": "https://github.com/Flynn-Mac-97/Target-Forge",
+  "keywords": ["product", "requirements", "acceptance-criteria", "research", "ui"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Target Forge",
+    "shortDescription": "Forge vague goals into testable targets",
+    "longDescription": "Research useful comparators, preserve the user's intent, and produce a concise End-State Contract that builders can implement and evaluators can judge.",
+    "developerName": "Flynn-Mac-97",
+    "category": "Productivity",
+    "capabilities": ["Research", "Analysis"],
+    "defaultPrompt": [
+      "Turn this vague product goal into a testable end state.",
+      "Research comparators and define acceptance criteria for this UI.",
+      "Audit this specification and strengthen its finish line."
+    ]
+  }
+}

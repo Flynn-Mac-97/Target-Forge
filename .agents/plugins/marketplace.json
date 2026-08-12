@@ -1,0 +1,21 @@
+{
+  "name": "target-forge",
+  "interface": {
+    "displayName": "Target Forge"
+  },
+  "plugins": [
+    {
+      "name": "target-forge",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Flynn-Mac-97/Target-Forge.git",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "mode": "evidence_request",
+  "status": "provisional",
+  "status_reason": "The owner-approved command inventory is required before compatibility can be judged.",
+  "north_star": {
+    "label": "USER",
+    "text": "For developers replacing a legacy command-line tool offline, preserve their named workflows while keeping user-authored files safe."
+  },
+  "authority": [
+    {"label": "USER", "text": "Preserve existing command names and offline operation."},
+    {"label": "INFERENCE", "text": "Recovery must not modify user-authored files without approval."}
+  ],
+  "outcomes": [],
+  "evidence": [
+    {
+      "label": "USER",
+      "classification": "not-applicable",
+      "reference": "Supplied request",
+      "scope": "Named workflows and offline boundary only",
+      "lesson": "Compatibility and offline operation are protected",
+      "does_not_prove": "Which commands and aliases are supported",
+      "version": "Supplied request",
+      "confidence": "high"
+    },
+    {
+      "label": "UNKNOWN",
+      "classification": "blocking",
+      "reference": "Owner-approved command inventory",
+      "scope": "Every supported command and alias",
+      "lesson": "Required before compatibility outcomes can be specified",
+      "does_not_prove": "Correct behavior after dispatch",
+      "version": "UNKNOWN",
+      "confidence": "none"
+    }
+  ],
+  "anti_goals": [
+    "Do not rename commands for stylistic consistency.",
+    "Do not invent compatibility thresholds before the inventory exists."
+  ],
+  "unknowns": [
+    {
+      "classification": "blocking",
+      "direction_changing": true,
+      "text": "The supported command inventory is absent.",
+      "resolution": "The owner supplies and approves the command and alias manifest."
+    },
+    {
+      "classification": "non-blocking",
+      "direction_changing": false,
+      "text": "Deployment destinations are absent from the request.",
+      "resolution": "Exclude deployment paths until the owner supplies them."
+    }
+  ],
+  "artifact_manifest": [],
+  "missing_evidence": [
+    "Obtain the owner-approved command and alias manifest plus harmless fixtures."
+  ],
+  "falsification": "The brief is incomplete if an owner-supplied protected workflow is not represented after the inventory is added."
+}
