@@ -31,10 +31,14 @@ Use `UNKNOWN` instead of an unsupported current claim.
 
 ## Acceptance matrix
 
-| Priority | Outcome | Evidence, test, and responsible evaluator | Pass | Boundary | Fail | Provenance | Feasibility and cost class |
-|---|---|---|---|---|---|---|---|
+| Priority | Outcome | Build check (self-verifiable) | Acceptance check, evaluator, and staffing | Pass | Boundary | Fail | Provenance | Feasibility and cost class |
+|---|---|---|---|---|---|---|---|---|
 
 Every must-pass outcome appears exactly once. Prefer task/state behavior, recovery, accessibility, real-data handling, and content evidence over cosmetic proxies.
+
+Two columns, two verdicts. The build check is something the builder can run today and must name an executable check. The acceptance check names the independent evaluator and marks them `STAFFED`, `SCHEDULED`, or `UNSTAFFED`. Report both verdicts separately, so build-complete work awaiting an evaluator is not reported as failing work. Any `UNSTAFFED` evaluator on a must-pass outcome forces `provisional` status.
+
+When a criterion asserts that output is correct, name the oracle and state how it is independent of the implementation under test. Validity is not correctness: if the output is structured data, require self-consistency as its own clause, because a well-formed artifact can still be wrong.
 
 Use `small`, `medium`, or `large` cost classes only. A sampled audit can prove only the named criteria, states, platforms, and assistive technologies it covers. Put full conformance behind a complete applicable-criteria audit.
 
