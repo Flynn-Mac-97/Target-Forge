@@ -29,6 +29,15 @@ Transfer only the matching lesson. Name every material mismatch.
 
 Quantitative thresholds transfer only when the source supports the same population, measurement mode, and decision use. Otherwise cite the source only as context and label the proposed threshold `SUGGESTION` pending calibration.
 
+## Test-input provenance
+
+Test data is evidence, and it is graded like evidence. Record who authored the inputs, when, and how they were obtained.
+
+- Builder-authored inputs prove that a mechanism runs. They cannot establish real-world correctness, because the party being measured chose the exam.
+- Inputs drawn from the real population are the only evidence that a detection, parsing, or recognition criterion holds in use.
+- A criterion whose evidence is a builder-generated corpus states that fact in the Provenance column and keeps a labelled evidence request for real inputs.
+- Name the composition the corpus must have, and check the delivered corpus against it. A named category that never arrives is a silent gap.
+
 ## Confidence
 
 - `high`: current normative or first-party evidence in matching scope;
@@ -68,3 +77,5 @@ Resolve by authority and scope, not source count. Safety and applicable law cann
 - broad conformance claimed from a sampled or automated-only audit;
 - field guidance repurposed as a per-interaction lab requirement without supporting evidence.
 - decisive local behavior claimed without an exact artifact manifest and frozen revision/hash.
+- builder-authored test data presented as external validation.
+- a correctness claim whose oracle is derived from the implementation or from the same generator that produced the inputs.
