@@ -26,6 +26,31 @@ VAGUE_WORDS = ("polished", "modern", "intuitive", "premium", "delightful", "seam
 URL_RE = re.compile(r"https?://[^\s)>]+", re.IGNORECASE)
 HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)\s*$", re.MULTILINE)
 
+# A named evaluator is a plan until somebody is actually behind the name. A
+# contract whose every row waits on an unstaffed judge cannot be passed, and it
+# reads as failing work rather than as unwitnessed work.
+STAFFING_RE = re.compile(r"\b(?:STAFFED|SCHEDULED|UNSTAFFED)\b")
+UNSTAFFED_RE = re.compile(r"\bUNSTAFFED\b")
+# An unknown that decides what a criterion covers lets the graded party choose
+# its own scope, so it can never be non-blocking.
+SCOPE_UNKNOWN_RE = re.compile(
+    r"\b(?:which|what)\b[^.|]*\b(?:count as|counts as|qualif|in scope|scope of|"
+    r"is primary|are primary|the list|list of)\b",
+    re.IGNORECASE,
+)
+PROSE_WORD_LIMIT = 600
+TOTAL_PROSE_WORD_LIMIT = 1200
+
+
+def prose_words(text: str) -> int:
+    """Word count excluding table rows.
+
+    Precision lives in the acceptance matrix, so counting table cells against a
+    prose budget taxes the one section that should be exact.
+    """
+    lines = [line for line in text.splitlines() if not line.strip().startswith("|")]
+    return len(" ".join(lines).split())
+
 
 def section(text: str, heading: str) -> str:
     pattern = re.compile(
@@ -89,6 +114,25 @@ def lint(text: str) -> dict[str, list[str]]:
             f"Must-pass outcomes ({outcome_count}) and acceptance rows ({acceptance_count}) must map one-to-one"
         )
 
+    # Evaluator staffing. A row whose judge does not exist is not a feasible
+    # test, however carefully its anchors are written.
+    unstaffed_rows = 0
+    for index, row in enumerate(table_rows[1:], 1):
+        if "evaluator" not in row.lower():
+            continue
+        if not STAFFING_RE.search(row):
+            errors.append(
+                f"Acceptance row {index} names an evaluator without a staffing marker "
+                "(STAFFED, SCHEDULED, or UNSTAFFED)"
+            )
+        elif UNSTAFFED_RE.search(row):
+            unstaffed_rows += 1
+    if unstaffed_rows and status_first.startswith("complete"):
+        errors.append(
+            f"{unstaffed_rows} acceptance row(s) have an UNSTAFFED evaluator, so the contract "
+            "cannot be complete"
+        )
+
     evidence = section(text, "Evidence map")
     source_count = text.count("SOURCE")
     appendix = section(text, "Research appendix")
@@ -119,6 +163,14 @@ def lint(text: str) -> dict[str, list[str]]:
         if "blocking" not in lowered_line and "non-blocking" not in lowered_line:
             errors.append("Every UNKNOWN must be classified as blocking or non-blocking")
             break
+    for line in unknown_lines:
+        if "non-blocking" in line.lower() and SCOPE_UNKNOWN_RE.search(line):
+            errors.append(
+                "An UNKNOWN that decides what a must-pass criterion covers is blocking: "
+                "otherwise the graded party sets its own scope"
+            )
+            break
+
     has_blocking_unknown = any(
         "blocking" in line.lower() and "non-blocking" not in line.lower()
         for line in unknown_lines
@@ -137,11 +189,16 @@ def lint(text: str) -> dict[str, list[str]]:
         errors.append("Contract does not state a falsification condition")
 
     core = text.split("## Research appendix", 1)[0]
-    core_words = len(core.split())
-    if core_words > 900:
-        errors.append(f"Visible contract core exceeds the 900-word ceiling ({core_words})")
-    if len(text.split()) > 1600:
-        warnings.append("Total contract exceeds 1,600 words; reduce the research appendix")
+    core_prose = prose_words(core)
+    if core_prose > PROSE_WORD_LIMIT:
+        errors.append(
+            f"Visible prose exceeds the {PROSE_WORD_LIMIT}-word ceiling ({core_prose}). "
+            "Table rows are exempt: tighten the writing, not the criteria."
+        )
+    if prose_words(text) > TOTAL_PROSE_WORD_LIMIT:
+        warnings.append(
+            f"Total prose exceeds {TOTAL_PROSE_WORD_LIMIT} words; reduce the research appendix"
+        )
 
     if re.search(r"\b(?:self[- ]score|overall score|mean score|scored?\s+[0-4](?:\.\d+)?\s*/\s*4)\b", appendix, re.IGNORECASE):
         errors.append("Do not publish self-awarded quality or incremental-value scores")

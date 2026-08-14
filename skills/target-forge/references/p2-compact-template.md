@@ -14,6 +14,7 @@ Do not write contract Markdown yourself. Constrain generation with [p2-contract.
     "outcome": "observable result",
     "protected_intent": "authority item served",
     "responsible_evaluator": "role that performs the test",
+    "evaluator_status": "STAFFED | SCHEDULED | UNSTAFFED",
     "test_method": "artifact and method",
     "pass": "pass anchor",
     "boundary": "boundary anchor",
@@ -52,6 +53,7 @@ Rules enforced before Markdown exists:
 - Any blocking direction-changing unknown or ungrounded non-user outcome is safely downgraded by the renderer to `evidence_request`; unsafe outcomes are omitted.
 - `full` mode requires at least one outcome and one-to-one acceptance rendering.
 - Every outcome has separate `responsible_evaluator` and `test_method` fields; the renderer combines them explicitly.
+- Every outcome declares `evaluator_status`. `UNSTAFFED` means nobody is behind the name yet, and it forces `provisional`.
 - Numeric acceptance targets require `USER` or `SUGGESTION pending calibration` provenance.
 - A URL is allowed only in a `USER-SUPPLIED SOURCE` or `BUNDLED SOURCE` evidence record.
 - No plain `SOURCE` label exists in P2.

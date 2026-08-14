@@ -25,6 +25,7 @@ EVIDENCE_LABELS = {
 }
 AUTHORITY_LABELS = {"USER", "LOCAL", "INFERENCE"}
 COSTS = {"small", "medium", "large"}
+EVALUATOR_STATUSES = {"STAFFED", "SCHEDULED", "UNSTAFFED"}
 NUMERIC_TARGET_RE = re.compile(
     r"(?:\b(?:at most|at least|within|under|over)\s+\d|[<>]=?\s*\d|"
     r"\b\d+(?:\.\d+)?\s*(?:ms|milliseconds?|s|seconds?|minutes?|%|percent|px|rem|em|"
@@ -167,8 +168,8 @@ def validate(data: Any) -> list[str]:
     if len(outcomes) > 4:
         errors.append("outcomes may contain at most four items")
     outcome_fields = {
-        "priority", "outcome", "protected_intent", "responsible_evaluator", "test_method", "pass",
-        "boundary", "fail", "provenance", "feasibility", "cost",
+        "priority", "outcome", "protected_intent", "responsible_evaluator", "evaluator_status",
+        "test_method", "pass", "boundary", "fail", "provenance", "feasibility", "cost",
     }
     for index, item in enumerate(outcomes, 1):
         if not isinstance(item, dict):
@@ -182,6 +183,14 @@ def validate(data: Any) -> list[str]:
             errors.append(f"outcomes[{index}] fields must be non-empty strings")
         if item.get("cost") not in COSTS:
             errors.append(f"outcomes[{index}].cost must be small, medium, or large")
+        if item.get("evaluator_status") not in EVALUATOR_STATUSES:
+            errors.append(
+                f"outcomes[{index}].evaluator_status must be STAFFED, SCHEDULED, or UNSTAFFED"
+            )
+        if item.get("evaluator_status") == "UNSTAFFED" and status == "complete":
+            errors.append(
+                f"outcomes[{index}] has an UNSTAFFED evaluator, so status cannot be complete"
+            )
         anchors = " ".join(str(item.get(field, "")) for field in ("pass", "boundary", "fail"))
         if NUMERIC_TARGET_RE.search(anchors) and not re.search(
             r"\b(?:USER|SUGGESTION pending calibration)\b", str(item.get("provenance", "")), re.IGNORECASE
@@ -329,7 +338,8 @@ def render(data: dict[str, Any]) -> str:
         lines.append(
             "| " + " | ".join([
                 cell(item["priority"]), cell(item["outcome"]),
-                f"Responsible evaluator: {cell(item['responsible_evaluator'])}. Method: {cell(item['test_method'])}",
+                f"Responsible evaluator: {cell(item['responsible_evaluator'])} "
+                f"({cell(item['evaluator_status'])}). Method: {cell(item['test_method'])}",
                 cell(item["pass"]), cell(item["boundary"]), cell(item["fail"]),
                 cell(item["provenance"]), f"{cell(item['feasibility'])}; {cell(item['cost'])}",
             ]) + " |"
